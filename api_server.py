@@ -70,29 +70,39 @@ def row_to_dict(row, ts=None):
     except Exception:
         return {"raw": row}
 
-@app.route("/latest")
+@app.route("/weather/latest", methods=["GET"])
 def latest():
     return jsonify(read_last_row())
 
-@app.route("/last24h")
+@app.route("/weather/last24h", methods=["GET"])
 def last24h():
     return jsonify(read_last_24h())
 
-@app.route("/temperature/today")
+@app.route("/plot/temperature/today", methods=["GET"])
 def temperature_today():
-    filename = os.path.join(STATS_PATH, f"{datetime.now().strftime('%Y-%m-%d')}_temperature.png")
+    filename = os.path.join(STATS_PATH, "temperature_today.png")
     if os.path.exists(filename):
         return send_file(filename, mimetype="image/png")
     else:
         return jsonify({"error": "Temperature chart not found"}), 404
 
-@app.route("/humidity/today")
+@app.route("/plot/humidity/today", methods=["GET"])
 def humidity_today():
-    filename = os.path.join(STATS_PATH, f"{datetime.now().strftime('%Y-%m-%d')}_humidity.png")
+    filename = os.path.join(STATS_PATH, "humidity_today.png")
     if os.path.exists(filename):
         return send_file(filename, mimetype="image/png")
     else:
         return jsonify({"error": "Humidity chart not found"}), 404
+
+@app.route("/plot/temperature/last24h", methods=["GET"])
+def get_temperature_last24h():
+    filename = os.path.join(STATS_PATH, "temperature_last24h.png")
+    return send_file(filename, mimetype="image/png")
+
+@app.route("/plot/humidity/last24h", methods=["GET"])
+def get_humidity_last24h():
+    filename = os.path.join(STATS_PATH, "humidity_last24h.png")
+    return send_file(filename, mimetype="image/png")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080)
